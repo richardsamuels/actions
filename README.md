@@ -15,8 +15,17 @@ the title is data, never a shell command. See [the accepted format](CONTRIBUTING
 
 ## Android version
 
-Check out the caller at the workspace root with **all history and tags**.
-Shallow clones fail; missing tags in an otherwise complete checkout cannot be detected.
+Check out the workflow repository at the workspace root. The default checkout
+depth works, including for private GitHub.com repositories with `contents: read`.
+For shallow checkouts, the action fetches the checked-out commit's history
+and Android tags into a temporary bare repository, requesting no file contents.
+It uses the job token for this fetch from the workflow repository, not the
+checkout's remote or npm. The checkout stays shallow. If retrieval fails,
+the action fails without outputs instead of assuming a first release.
+
+Full checkouts use local history and must include all tags. Git cannot
+distinguish omitted tags from a repository with no releases.
+
 Pass one repository-relative Git pathspec per line without a magic prefix.
 Outer whitespace and blank lines are ignored. At least one entry is required.
 Git expands patterns such as `app/*.pro`, not the shell.
@@ -24,7 +33,6 @@ Git expands patterns such as `app/*.pro`, not the shell.
 ```yaml
 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
   with:
-    fetch-depth: 0
     persist-credentials: false
 - uses: richardsamuels/actions/android-version@FULL_COMMIT_SHA
   id: android

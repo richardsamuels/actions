@@ -24,6 +24,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./android-version
+        id: shallow
+        with:
+          paths: android-version/
+      - name: Check default checkout planning
+        env:
+          VERSION: ${{ steps.shallow.outputs.version }}
+          CODE: ${{ steps.shallow.outputs.code }}
+        run: |
+          test "$VERSION" = 1.0.1
+          test "$CODE" = 2
+          test "$(git rev-parse --is-shallow-repository)" = true
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Create isolated Android history
         run: |
           git init fixture

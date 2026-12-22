@@ -25,4 +25,6 @@ runs:
       shell: bash
       env:
         WATCHED_PATHS: ${{ inputs.paths }}
+        ANDROID_HISTORY_URL: https://github.com/${{ github.repository }}.git
+        ANDROID_HISTORY_TOKEN: ${{ github.token }}
       run: node "$GITHUB_ACTION_PATH/android.mjs"
