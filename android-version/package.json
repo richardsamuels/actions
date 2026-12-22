@@ -1,0 +1,8 @@
+{
+  "name": "android-version",
+  "private": true,
+  "devDependencies": {
+    "@semantic-release/commit-analyzer": "14.0.0",
+    "conventional-changelog-conventionalcommits": "10.4.2"
+  }
+}

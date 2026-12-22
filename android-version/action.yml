@@ -1,0 +1,28 @@
+name: Android version
+description: Plan an Android version from watched Git paths without publishing
+inputs:
+  paths:
+    description: Repository-relative Git paths or patterns, one per line
+    required: true
+outputs:
+  version:
+    description: Next version name or empty
+    value: ${{ steps.plan.outputs.version }}
+  code:
+    description: Next version code or empty
+    value: ${{ steps.plan.outputs.code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      with:
+        node-version: '26.15.1'
+        package-manager-cache: false
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --ignore-scripts --include=dev --no-audit --no-fund
+    - id: plan
+      shell: bash
+      env:
+        WATCHED_PATHS: ${{ inputs.paths }}
+      run: node "$GITHUB_ACTION_PATH/android.mjs"

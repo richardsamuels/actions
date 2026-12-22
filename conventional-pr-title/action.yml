@@ -1,0 +1,13 @@
+name: Conventional PR title
+description: Require a single Conventional Commit subject
+inputs:
+  title:
+    description: Pull request title
+    default: ${{ github.event.pull_request.title }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TITLE: ${{ inputs.title }}
+      run: python3 "$GITHUB_ACTION_PATH/title.py"
