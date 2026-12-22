@@ -34,12 +34,12 @@ Commit the lockfile with dependency changes.
 
 ## Dependency maintenance
 
-Verify full upstream commit IDs before changing external actions:
-
-| Action | Tag | Commit |
-| --- | --- | --- |
-| actions/checkout | v7.0.1 | 3d3c42e5aac5ba805825da76410c181273ba90b1 |
-| actions/setup-node | v7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce |
+Pin external actions to verified full upstream commit IDs. Keep the matching
+release tag beside each SHA as `# vX.Y.Z` so Renovate can track it.
+Run `LOG_LEVEL=debug renovate --platform=local --dry-run=extract` from the
+root. Check that each external action has a version and digest, that no
+reference is marked `unversioned-reference`, and that npm lists the Android
+project dependencies.
 
 Keep the GitHub dependency graph and Dependabot alerts enabled. Renovate
 checks Actions and npm daily, maintains the lockfile and handles vulnerability
