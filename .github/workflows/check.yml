@@ -1,0 +1,67 @@
+name: Checks
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./conventional-pr-title
+
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./android-version
+        id: shallow
+        with:
+          paths: android-version/
+      - name: Check default checkout planning
+        env:
+          VERSION: ${{ steps.shallow.outputs.version }}
+          CODE: ${{ steps.shallow.outputs.code }}
+        run: |
+          test "$VERSION" = 1.0.1
+          test "$CODE" = 2
+          test "$(git rev-parse --is-shallow-repository)" = true
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Create isolated Android history
+        run: |
+          git init fixture
+          cd fixture
+          git config user.name CI
+          git config user.email ci@example.com
+          git commit --allow-empty -m 'chore: initialize'
+          git tag v-android-1.2.3
+          touch app.pro
+          git add app.pro
+          git commit -m 'feat: add app'
+      - uses: ./android-version
+        id: android
+        env:
+          GIT_DIR: ${{ github.workspace }}/fixture/.git
+          GIT_WORK_TREE: ${{ github.workspace }}/fixture
+        with:
+          paths: |
+            android/
+            *.pro
+      - name: Check action outputs
+        env:
+          VERSION: ${{ steps.android.outputs.version }}
+          CODE: ${{ steps.android.outputs.code }}
+        run: |
+          test "$VERSION" = 1.3.0
+          test "$CODE" = 3
+      - run: node --test
